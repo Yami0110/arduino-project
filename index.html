@@ -1,0 +1,156 @@
+<!-- <!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Arduino Arm Control</title>
+  <style>
+    body { font-family: sans-serif; background: #f0f2f5; padding: 20px; }
+    button { margin: 5px; padding: 10px 20px; border: none; border-radius: 6px; background: #1976d2; color: white; cursor: pointer; }
+    button:hover { background: #0d47a1; }
+    input[type=range] { width: 200px; }
+  </style>
+</head>
+<body>
+  <h2>Robotic Arm Control</h2>
+
+  <div>
+    <button onclick="sendCmd('base_left')">Base <</button>
+    <button onclick="sendCmd('base_right')">Base ></button>
+  </div>
+
+  <div>
+    <button onclick="sendCmd('arm_up')">Arm ▲</button>
+    <button onclick="sendCmd('arm_down')">Arm ▼</button>
+  </div>
+
+  <div>
+    <button onclick="sendCmd('elbow_up')">Elbow ▲</button>
+    <button onclick="sendCmd('elbow_down')">Elbow ▼</button>
+  </div>
+
+  <div>
+    <button onclick="sendCmd('wrist_up')">Wrist ▲</button>
+    <button onclick="sendCmd('wrist_down')">Wrist ▼</button>
+  </div>
+
+  <div>
+    <button onclick="sendCmd('grip_open')">Gripper Open</button>
+    <button onclick="sendCmd('grip_close')">Gripper Close</button>
+  </div>
+
+  <script>
+    const ARDUINO_IP = "10.140.104.1";
+
+    function sendCmd(cmd) {
+      fetch(`http://${ARDUINO_IP}/cmd?move=${cmd}`)
+        .then(() => console.log("Command sent:", cmd))
+        .catch(err => console.error("Error:", err));
+    }
+  </script>
+</body>
+</html> -->
+
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>WiFly Test</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; margin-top: 40px; }
+    button { padding: 10px 20px; margin: 10px; font-size: 16px; }
+  </style>
+</head>
+<body>
+  <h2>WiFly Web Test</h2>
+  <p>Pripoj sa na Wi-Fi sieť <b>WiFly-ARM</b> a klikni na tlačidlo:</p>
+
+  <button onclick="fetch('http://192.168.1.1/test')">📡 Otestuj spojenie</button>
+
+  <p id="status"></p>
+
+  <script>
+    async function sendCmd() {
+      try {
+        let r = await fetch("http://192.168.1.1/test");
+        document.getElementById("status").innerText = "✅ WiFly odpovedá!";
+      } catch (e) {
+        document.getElementById("status").innerText = "❌ Spojenie zlyhalo.";
+      }
+    }
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+<!-- <!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Arduino Arm Control (USB)</title>
+<style>
+body { font-family: sans-serif; background: #eef2f7; padding: 20px; }
+button { margin: 6px; padding: 10px 18px; border: none; border-radius: 6px;
+         background: #007bff; color: white; cursor: pointer; font-size: 14px; }
+button:hover { background: #0056b3; }
+#connect { background: #28a745; }
+#connect:hover { background: #1e7e34; }
+</style>
+</head>
+<body>
+
+<h2>🤖 Arduino Robotic Arm (USB)</h2>
+<button id="connect">🔌 Connect to Arduino</button>
+
+<div>
+  <button onclick="send('base_left')">Base ←</button>
+  <button onclick="send('base_right')">Base →</button>
+</div>
+<div>
+  <button onclick="send('arm_up')">Arm ↑</button>
+  <button onclick="send('arm_down')">Arm ↓</button>
+</div>
+<div>
+  <button onclick="send('elbow_up')">Elbow ↑</button>
+  <button onclick="send('elbow_down')">Elbow ↓</button>
+</div>
+<div>
+  <button onclick="send('wrist_up')">Wrist ↑</button>
+  <button onclick="send('wrist_down')">Wrist ↓</button>
+</div>
+<div>
+  <button onclick="send('grip_open')">Gripper Open</button>
+  <button onclick="send('grip_close')">Gripper Close</button>
+</div>
+
+<script>
+let writer;
+
+document.getElementById('connect').onclick = async () => {
+  try {
+    const port = await navigator.serial.requestPort();
+    await port.open({ baudRate: 9600 });
+    writer = port.writable.getWriter();
+    alert("✅ Connected to Arduino!");
+  } catch (err) {
+    alert("⚠️ Connection failed: " + err);
+  }
+};
+
+async function send(command) {
+  if (!writer) return alert("Please connect first!");
+  const data = new TextEncoder().encode(command + "\n");
+  await writer.write(data);
+  console.log("Sent:", command);
+}
+</script>
+</body>
+</html> -->
