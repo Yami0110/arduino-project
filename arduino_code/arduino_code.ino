@@ -1,3 +1,5 @@
+// Testovanie ramena pomocou joystick
+
 // #include <Servo.h>
 
 // // Joystick
@@ -125,183 +127,326 @@
 // }
 
 
+
+
+
+// Testovanie farebneho senzora s ramenom
+
+// #include <Servo.h>
+
+// // ==== SERVÁ ====
+// Servo gripperServo;
+
+// // Gripper pin
+// int gripperPin = 10;
+
+// // Gripper rozsahy
+// int gripperOpen = 120;   // otvorené
+// int gripperClosed = 40;  // zatvorené
+
+// // ==== TCS3200 SENZOR ====
+// int S0 = 4;
+// int S1 = 5;
+// int S2 = 7;
+// int S3 = 11;
+// int sensorOut = 6;
+
+// void setup() {
+//   Serial.begin(9600);
+
+//   // Servo
+//   gripperServo.attach(gripperPin);
+//   gripperServo.write(gripperOpen);  // začni otvorený
+
+//   // Sensor pins
+//   pinMode(S0, OUTPUT);
+//   pinMode(S1, OUTPUT);
+//   pinMode(S2, OUTPUT);
+//   pinMode(S3, OUTPUT);
+//   pinMode(sensorOut, INPUT);
+
+//   // Nastav frekvenciu na 20%
+//   digitalWrite(S0, HIGH);
+//   digitalWrite(S1, LOW);
+
+//   Serial.println("=== SENSOR + GRIPPER TEST START ===");
+// }
+
+// void loop() {
+
+//   // ---- MERANIE FARIEB ----
+
+//   // Red
+//   digitalWrite(S2, LOW);
+//   digitalWrite(S3, LOW);
+//   delay(20);
+//   int red = pulseIn(sensorOut, LOW);
+
+//   // Green
+//   digitalWrite(S2, HIGH);
+//   digitalWrite(S3, HIGH);
+//   delay(20);
+//   int green = pulseIn(sensorOut, LOW);
+
+//   // Blue
+//   digitalWrite(S2, LOW);
+//   digitalWrite(S3, HIGH);
+//   delay(20);
+//   int blue = pulseIn(sensorOut, LOW);
+
+//   // Výpis hodnôt
+//   Serial.print("R: "); Serial.print(red);
+//   Serial.print("  G: "); Serial.print(green);
+//   Serial.print("  B: "); Serial.println(blue);
+
+//   // ---- DETEKCIA BIELEJ ----
+
+//   bool isWhite = false;
+
+//   // Biela = všetky hodnoty nízke a podobné
+//   if (red < 500 && green < 500 && blue < 500) {
+//     int maxDiff = max(max(abs(red - green), abs(green - blue)), abs(red - blue));
+    
+//     if (maxDiff < 120) { 
+//       isWhite = true;
+//     }
+//   }
+
+//   // ---- REAKCIA GRIPPERA ----
+//   if (isWhite) {
+//     Serial.println("BIELA zistena → zatvaram gripper");
+//     gripperServo.write(gripperOpen);
+//   } else {
+//     Serial.println("Nie je biela → otvaram gripper");
+//     gripperServo.write(gripperClosed);
+//   }
+
+//   delay(200);
+// }
+
+
+
+
+
+
+
 // #include <SoftwareSerial.h>
 // #include "WiFly.h"
 
-// #define SSID      "I-am-atomic-wifi"
-// #define KEY       "kagenou159"
-// // check your access point's security mode, mine was WPA20-PSK
-// // if yours is different you'll need to change the AUTH constant, see the file WiFly.h for avalable security codes
-// #define AUTH      WIFLY_AUTH_WPA2_PSK
+// SoftwareSerial wiflyUart(2, 3);
+// WiFly wifly(&wiflyUart);
 
-// int flag = 0;
+// void setup() {
+//   wiflyUart.begin(9600);
+//   Serial.begin(9600);
 
-// // Pins' connection
-// // Arduino       WiFly
-// //  2    <---->    TX
-// //  3    <---->    RX
+//   delay(1000);
+//   wifly.reset();
+//   delay(1500);
 
-// SoftwareSerial wiflyUart(2, 3); // create a WiFi shield serial object
-// WiFly wifly(&wiflyUart); // pass the wifi siheld serial object to the WiFly class
+//   // Force DHCP
+//   wifly.sendCommand("set ip dhcp 1\r");
+//   delay(200);
+//   wifly.sendCommand("set ip address 0.0.0.0\r");
+//   delay(200);
+//   wifly.sendCommand("save\r");
+//   delay(300);
 
-// void setup()
-// {
-//     wiflyUart.begin(9600); // start wifi shield uart port
-//     Serial.begin(9600); // start the arduino serial port
-//     Serial.println("--------- WIFLY Webserver --------");
+//   // Set web port
+//   wifly.sendCommand("set ip local 80\r");
+//   delay(100);
 
-//     // wait for initilization of wifly
-//     delay(1000);
+//   // No auto text on connect
+//   wifly.sendCommand("set comm remote 0\r");
+//   delay(100);
 
-//     wifly.reset(); // reset the shield
-//     delay(1000);
-//     //set WiFly params
+//   // Mark connection start
+//   wifly.sendCommand("set comm open *OPEN*\r");
+//   delay(100);
 
-//     wifly.sendCommand("set ip local 80\r"); // set the local comm port to 80
-//     delay(100);
+//   Serial.println("Pripajam sa...");
+//   if (wifly.join("IAmAtomicWifi", "kagenou159", WIFLY_AUTH_WPA2_PSK)) {
+//     Serial.println("WiFi OK");
+//   } else {
+//     Serial.println("WiFi FAILED");
+//   }
 
-//     wifly.sendCommand("set comm remote 0\r"); // do not send a default string when a connection opens
-//     delay(100);
+//   Serial.println("IP:");
+//   wifly.sendCommand("get ip\r");
+//   delay(300);
 
-//     wifly.sendCommand("set comm open *OPEN*\r"); // set the string that the wifi shield will output when a connection is opened
-//     delay(100);
+//   char c;
+//   while (wifly.receive((uint8_t*)&c, 1, 50) > 0) {
+//     Serial.print(c);
+//   }
 
-//     Serial.println("Join " SSID );
-//     if (wifly.join(SSID, KEY, AUTH)) {
-//         Serial.println("OK");
-//     } else {
-//         Serial.println("Failed");
-//     }
-
-//     delay(5000);
-
-//     wifly.sendCommand("get ip\r");
-//     char c;
-
-//     while (wifly.receive((uint8_t *)&c, 1, 300) > 0) { // print the response from the get ip command
-//         Serial.print((char)c);
-//     }
-
-//     Serial.println("Web server ready");
-
+//   Serial.println("\nSERVER READY");
 // }
 
-// void loop()
-// {
+// void loop() {
+//   if (wifly.available()) {
+//     if (wiflyUart.find("*OPEN*")) {
+//       Serial.println("New HTTP request...");
 
-//     if(wifly.available())
-//     { // the wifi shield has data available
-//         if(wiflyUart.find("*OPEN*")) // see if the data available is from an open connection by looking for the *OPEN* string
-//         {
-//             Serial.println("New Browser Request!");
-//             delay(1000); // delay enough time for the browser to complete sending its HTTP request string
-//             // send HTTP header
-//             wiflyUart.println("HTTP/1.1 200 OK");
-//             wiflyUart.println("Content-Type: text/html; charset=UTF-8");
-//             wiflyUart.println("Content-Length: 244"); // length of HTML code
-//             wiflyUart.println("Connection: close");
-//             wiflyUart.println();
+//       delay(1000);
 
-//             // send webpage's HTML code
-//             wiflyUart.print("<html>");
-//             wiflyUart.print("<head>");
-//             wiflyUart.print("<title>My WiFI Shield Webpage</title>");
-//             wiflyUart.print("</head>");
-//             wiflyUart.print("<body>");
-//             wiflyUart.print("<h1>Hello World!</h1>");
-//             wiflyUart.print("<h3>This website is served from my WiFi module</h3>");
-//             wiflyUart.print("<a href=\"http://yahoo.com\">Yahoo!</a> <a href=\"http://google.com\">Google</a>");
-//             wiflyUart.print("<br/><button>My Button</button>");
-//             wiflyUart.print("</body>");
-//             wiflyUart.print("</html>");
-//         }
+//       String response = 
+//         "HTTP/1.1 200 OK\r\n"
+//         "Content-Type: text/plain\r\n\r\n"
+//         "Arduino WebServer OK";
+
+//       wiflyUart.print(response);
 //     }
+//   }
 // }
 
 
-#include <SoftwareSerial.h>
-#include "WiFly.h"
 
-#define SSID  "I-am-atomic-wifi"
-#define KEY   "kagenou159"
-#define AUTH  WIFLY_AUTH_WPA2_PSK
 
-SoftwareSerial wiflyUart(2, 3); 
-WiFly wifly(&wiflyUart);
 
-void setup() {
-  Serial.begin(9600);
-  wiflyUart.begin(9600);
 
-  Serial.println("--------- WIFLY Webserver --------");
-  delay(1000);
 
-  wifly.reset();
-  delay(1000);
 
-  wifly.sendCommand("set ip local 80\r");
-  delay(100);
-  wifly.sendCommand("set comm remote 0\r");
-  delay(100);
-  wifly.sendCommand("set comm open *OPEN*\r");
-  delay(100);
 
-  Serial.print("🔗 Joining network: ");
-  Serial.println(SSID);
-  if (wifly.join(SSID, KEY, AUTH)) {
-    Serial.println("Joined successfully!");
-  } else {
-    Serial.println("Failed to join network!");
-    while (1);
-  }
 
-  delay(3000);
-  Serial.println("IP Info:");
-  wifly.sendCommand("get ip\r");
-  char c;
-  while (wifly.receive((uint8_t *)&c, 1, 300) > 0) {
-    Serial.print((char)c);
-  }
+// // Base 90° dolava a spat
 
-  Serial.println("\nWeb server ready!");
-}
+// #include <Servo.h>
 
-void loop() {
-  if (wifly.available()) {
-    if (wiflyUart.find("*OPEN*")) {
-      Serial.println("\nNew browser request detected!");
-      delay(800); // počkaj, kým browser odošle celý request
+// Servo baseServo;
+// int basePin = 11;
 
-      // načítaj celý request
-      String req = "";
-      while (wifly.available()) {
-        char c = wifly.read();
-        req += c;
-      }
+// void setup() {
+//   Serial.begin(9600);
+//   baseServo.attach(basePin);
 
-      Serial.print("Request: ");
-      Serial.println(req);
+//   int center = 90;
+//   int left = 150;   // cca 90° doľava (upravíš podľa mechaniky)
 
-      // ak klikneš na tlačidlo, v URL bude "?button=1"
-      if (req.indexOf("GET /?button=1") >= 0) {
-        Serial.println("Button clicked!");
-      }
+//   // štart v strede
+//   baseServo.write(center);
+//   delay(2000);
 
-      // pošli odpoveď prehliadaču
-      wiflyUart.println("HTTP/1.1 200 OK");
-      wiflyUart.println("Content-Type: text/html; charset=UTF-8");
-      wiflyUart.println("Connection: close");
-      wiflyUart.println();
+//   Serial.println("Otacam 90 stupnov dolava");
 
-      wiflyUart.println("<!DOCTYPE html><html><head><title>WiFly Test</title></head><body>");
-      wiflyUart.println("<h2>WiFly - Button Test</h2>");
-      wiflyUart.println("<form action='/' method='get'>");
-      wiflyUart.println("<button name='button' value='1'>Click me!</button>");
-      wiflyUart.println("</form>");
-      wiflyUart.println("</body></html>");
-    }
-  }
-}
+//   // pomaly dolava
+//   for (int a = center; a <= left; a++) {
+//     baseServo.write(a);
+//     delay(20);
+//   }
+
+//   delay(1000); // pausa v lavom krajnom bode
+
+//   Serial.println("Vraciam sa naspat");
+
+//   // pomaly naspäť do stredu
+//   for (int a = left; a >= center; a--) {
+//     baseServo.write(a);
+//     delay(20);
+//   }
+
+//   Serial.println("Hotovo");
+// }
+
+// void loop() {
+//   // nic nerobíme
+// }
+
+
+
+
+
+// #include <Servo.h>
+
+// Servo armServo;
+// int armPin = 2;
+
+// void setup() {
+//   Serial.begin(9600);
+//   armServo.attach(armPin);
+
+//   int armHigh = 30;  // ✅ HORE (nastav podľa seba: 15–30)
+//   int armLow  = 80;  // ✅ DOLE
+
+//   // 1️⃣ ŠTART – RAMENO HORE
+//   armServo.write(armHigh);
+//   delay(2000);
+
+//   Serial.println("Klesam ramenom dole");
+
+//   // 2️⃣ POMALY DOLE
+//   for (int a = armHigh; a <= armLow; a++) {
+//     armServo.write(a);
+//     delay(20);
+//   }
+
+//   delay(1000);
+
+//   Serial.println("Vraciam rameno hore");
+
+//   // 3️⃣ POMALY SPÄŤ HORE
+//   for (int a = armLow; a >= armHigh; a--) {
+//     armServo.write(a);
+//     delay(20);
+//   }
+
+//   Serial.println("Hotovo");
+// }
+
+// void loop() {
+// }
+
+
+
+// #include <Servo.h>
+
+// Servo armServo;
+// int armPin = 2;
+
+// void setup() {
+//   Serial.begin(9600);
+//   armServo.attach(armPin);
+
+//   int armHigh = 0;  // ✅ poloha HORE (doladíš podľa mechaniky)
+
+//   armServo.write(armHigh);
+
+//   Serial.println("Rameno nastavene do hornej polohy");
+// }
+
+// void loop() {
+//   // nič nerobíme
+// }
+
+
+// #include <Servo.h>
+
+// Servo armServo;
+// int armPin = 2;
+
+// void setup() {
+//   Serial.begin(9600);
+//   armServo.attach(armPin);
+
+//   int armHigh = 0;  
+
+//   armServo.write(armHigh);
+
+//   Serial.println("Rameno nastavene do hornej polohy");
+// }
+
+// void loop() {
+//   // nič nerobíme
+// }
+
+
+
+
+
+
+
+
+
 
 
 
@@ -314,133 +459,196 @@ void loop() {
 // #include <SoftwareSerial.h>
 // #include "WiFly.h"
 
-// #define SSID "I-am-atomic-wifi"
-// #define KEY  "kagenou159"
-// #define AUTH WIFLY_AUTH_WPA2_PSK
+// // ================= WIFI =================
+// #define WIFI_SSID "Dns"
+// #define WIFI_PASS "00000001"
 
-// SoftwareSerial uart(2, 3);
-// WiFly wifly(&uart);
+// SoftwareSerial wifiSerial(2, 3); // RX, TX
+// WiFly wifly(&wifiSerial);
 
-// Servo baseServo, armServo, elbowServo, wristServo, gripperServo;
-// int baseAngle=90, armAngle=90, elbowAngle=90, wristAngle=90, gripperAngle=90;
+// // ================= SERVÁ =================
+// Servo baseServo;
+// Servo armServo;
+// Servo elbowServo;
+// Servo gripperServo;
 
-// void applyCommand(String cmd) {
-//   if (cmd.indexOf("base_left") >= 0) baseServo.write(baseAngle = constrain(baseAngle - 5, 0, 180));
-//   if (cmd.indexOf("base_right") >= 0) baseServo.write(baseAngle = constrain(baseAngle + 5, 0, 180));
-//   if (cmd.indexOf("arm_up") >= 0) armServo.write(armAngle = constrain(armAngle + 5, 0, 120));
-//   if (cmd.indexOf("arm_down") >= 0) armServo.write(armAngle = constrain(armAngle - 5, 0, 120));
-//   if (cmd.indexOf("elbow_up") >= 0) elbowServo.write(elbowAngle = constrain(elbowAngle + 5, 0, 180));
-//   if (cmd.indexOf("elbow_down") >= 0) elbowServo.write(elbowAngle = constrain(elbowAngle - 5, 0, 180));
-//   if (cmd.indexOf("wrist_up") >= 0) wristServo.write(wristAngle = constrain(wristAngle + 5, 0, 180));
-//   if (cmd.indexOf("wrist_down") >= 0) wristServo.write(wristAngle = constrain(wristAngle - 5, 0, 180));
-//   if (cmd.indexOf("grip_open") >= 0) gripperServo.write(gripperAngle = constrain(gripperAngle + 5, 40, 120));
-//   if (cmd.indexOf("grip_close") >= 0) gripperServo.write(gripperAngle = constrain(gripperAngle - 5, 40, 120));
-// }
+// int baseAngle = 90;
+// int armAngle = 30;
+// int elbowAngle = 90;
+// int gripperAngle = 110;
+
+// #define BASE_MIN 0
+// #define BASE_MAX 180
+// #define ARM_MIN 20
+// #define ARM_MAX 80
+// #define ELBOW_MIN 60
+// #define ELBOW_MAX 140
+// #define GRIP_MIN 40
+// #define GRIP_MAX 120
 
 // void setup() {
 //   Serial.begin(9600);
-//   uart.begin(9600);
+//   wifiSerial.begin(9600);
 
-//   baseServo.attach(5);
-//   armServo.attach(6);
-//   elbowServo.attach(7);
-//   wristServo.attach(8);
-//   gripperServo.attach(9);
+//   // === Servá ===
+//   baseServo.attach(11);
+//   armServo.attach(2);
+//   elbowServo.attach(13);
+//   gripperServo.attach(10);
 
-//   Serial.println("WiFly reset...");
-//   wifly.reset();
+//   baseServo.write(baseAngle);
+//   armServo.write(armAngle);
+//   elbowServo.write(elbowAngle);
+//   gripperServo.write(gripperAngle);
+
 //   delay(1000);
+//   wifly.reset();
+//   delay(2000);
 
-//   Serial.println("Connecting...");
-//   while(!wifly.join(SSID, KEY, AUTH)) {
-//     Serial.println("Retry...");
-//     delay(1000);
+//   wifly.sendCommand("set ip local 80\r");
+//   wifly.sendCommand("set comm remote 0\r");
+//   wifly.sendCommand("set comm open *OPEN*\r");
+
+//   Serial.println("Connecting WiFi...");
+//   if (wifly.join(WIFI_SSID, WIFI_PASS, WIFLY_AUTH_WPA2_PSK)) {
+//     Serial.println("WiFi OK");
+//   } else {
+//     Serial.println("WiFi FAILED");
 //   }
 
-//   Serial.println("Connected!");
-//   wifly.sendCommand("set ip proto 18\r");
-//   wifly.sendCommand("set ip localport 80\r");
-//   wifly.sendCommand("save\r");
-//   wifly.sendCommand("reboot\r");
-//   delay(4000);
+//   wifly.sendCommand("get ip\r");
+//   delay(500);
+
+//   char c;
+//   while (wifly.receive((uint8_t*)&c, 1, 100) > 0) {
+//     Serial.print(c);
+//   }
+
+//   Serial.println("\nREADY");
 // }
 
 // void loop() {
 //   if (!wifly.available()) return;
 
+//   if (!wifiSerial.find("*OPEN*")) return;
+
+//   delay(500);
+
 //   String req = "";
 //   while (wifly.available()) {
 //     char c = wifly.read();
-//     if (c == '\r') continue;
-//     if (c == '\n') break;
 //     req += c;
 //   }
 
 //   Serial.println(req);
 
-//   if (req.indexOf("GET /cmd?move=") >= 0) {
-//     applyCommand(req);
-//     wifly.print("HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n\r\nOK");
-//   } else {
-//     wifly.print("HTTP/1.1 404 Not Found\r\n\r\n");
-//   }
+//   // ======= PARSER URL =======
+//   if (req.indexOf("base_left") > 0)   baseAngle = max(BASE_MIN, baseAngle - 5);
+//   if (req.indexOf("base_right") > 0)  baseAngle = min(BASE_MAX, baseAngle + 5);
+//   if (req.indexOf("arm_up") > 0)      armAngle  = max(ARM_MIN, armAngle - 5);
+//   if (req.indexOf("arm_down") > 0)    armAngle  = min(ARM_MAX, armAngle + 5);
+//   if (req.indexOf("elbow_up") > 0)    elbowAngle = max(ELBOW_MIN, elbowAngle - 5);
+//   if (req.indexOf("elbow_down") > 0)  elbowAngle = min(ELBOW_MAX, elbowAngle + 5);
+//   if (req.indexOf("grip_open") > 0)   gripperAngle = min(GRIP_MAX, gripperAngle + 5);
+//   if (req.indexOf("grip_close") > 0)  gripperAngle = max(GRIP_MIN, gripperAngle - 5);
+
+//   baseServo.write(baseAngle);
+//   armServo.write(armAngle);
+//   elbowServo.write(elbowAngle);
+//   gripperServo.write(gripperAngle);
+
+//   // ======= HTTP RESPONSE =======
+//   wifiSerial.println("HTTP/1.1 200 OK");
+//   wifiSerial.println("Content-Type: text/plain");
+//   wifiSerial.println("Connection: close");
+//   wifiSerial.println();
+//   wifiSerial.println("OK");
 // }
 
 
 
+#include <Servo.h>
+#include <SoftwareSerial.h>
+#include "WiFly.h"
 
-// #include <Servo.h>
+// ========= WIFI =========
+#define WIFI_SSID "Dns"
+#define WIFI_PASS "00000001"
 
-// Servo base, arm, elbow, wrist, gripper;
-// int baseAngle = 90, armAngle = 90, elbowAngle = 90, wristAngle = 90, gripperAngle = 90;
+SoftwareSerial wifiSerial(2, 3);  // RX, TX
+WiFly wifly(&wifiSerial);
+
+// ========= SERVO =========
+Servo baseServo;
+
+void setup() {
+  Serial.begin(9600);
+  wifiSerial.begin(9600);
+
+  Serial.println("=== BOOT ===");
+
+  // Servo – iba pripojíme, nehýbeme
+  baseServo.attach(11);
+  baseServo.write(90);
+  Serial.println("Servo OK");
+
+  delay(1000);
+
+  Serial.println("Reset WiFly...");
+  wifly.reset();
+  delay(3000);
+
+  Serial.println("Joining WiFi...");
+  bool ok = wifly.join(WIFI_SSID, WIFI_PASS, WIFLY_AUTH_WPA2_PSK);
+
+  if (ok) {
+    Serial.println("✅ WIFI CONNECTED");
+  } else {
+    Serial.println("❌ WIFI FAILED");
+  }
+
+  Serial.println("=== READY ===");
+}
+
+void loop() {
+  // zatiaľ nič
+}
+
+
+
+
+
+// #include <SoftwareSerial.h>
+// #include "WiFly.h"
+
+// #define WIFI_SSID "Dns"
+// #define WIFI_PASS "00000001"
+
+// SoftwareSerial wifiSerial(2, 3);  // RX, TX
+// WiFly wifly(&wifiSerial);
 
 // void setup() {
 //   Serial.begin(9600);
-//   base.attach(5);
-//   arm.attach(6);
-//   elbow.attach(7);
-//   wrist.attach(8);
-//   gripper.attach(9);
-//   Serial.println("✅ Arduino ready");
+//   wifiSerial.begin(9600);
+
+//   Serial.println("=== WIFI TEST ===");
+//   delay(1000);
+
+//   wifly.reset();
+//   delay(3000);
+
+//   Serial.println("Trying to join WiFi...");
+
+//   if (wifly.join(WIFI_SSID, WIFI_PASS, WIFLY_AUTH_WPA2_PSK)) {
+//     Serial.println("✅ WIFI CONNECTED");
+//   } else {
+//     Serial.println("❌ WIFI FAILED");
+//   }
 // }
 
 // void loop() {
-//   if (Serial.available()) {
-//     String cmd = Serial.readStringUntil('\n');
-//     cmd.trim();
-//     if (cmd == "base_left") base.write(baseAngle = constrain(baseAngle - 5, 0, 180));
-//     else if (cmd == "base_right") base.write(baseAngle = constrain(baseAngle + 5, 0, 180));
-//     else if (cmd == "arm_up") arm.write(armAngle = constrain(armAngle + 5, 0, 120));
-//     else if (cmd == "arm_down") arm.write(armAngle = constrain(armAngle - 5, 0, 120));
-//     else if (cmd == "elbow_up") elbow.write(elbowAngle = constrain(elbowAngle + 5, 0, 180));
-//     else if (cmd == "elbow_down") elbow.write(elbowAngle = constrain(elbowAngle - 5, 0, 180));
-//     else if (cmd == "wrist_up") wrist.write(wristAngle = constrain(wristAngle + 5, 0, 180));
-//     else if (cmd == "wrist_down") wrist.write(wristAngle = constrain(wristAngle - 5, 0, 180));
-//     else if (cmd == "grip_open") gripper.write(gripperAngle = constrain(gripperAngle + 5, 40, 120));
-//     else if (cmd == "grip_close") gripper.write(gripperAngle = constrain(gripperAngle - 5, 40, 120));
-//     Serial.println("OK: " + cmd);
-//   }
+//   // nič nerobíme
 // }
 
 
 
-
-// #include <Wire.h>
-
-// void setup() {
-//   Serial.begin(9600);
-//   Wire.begin();
-  
-//   Serial.println("📸 OV7670 Camera Test - I2C check");
-  
-//   Wire.beginTransmission(0x21); // 0x42 >> 1 = 0x21 pre 7-bit adresu
-//   byte error = Wire.endTransmission();
-  
-//   if (error == 0) {
-//     Serial.println("✅ Camera detected on I2C address 0x21");
-//   } else {
-//     Serial.println("❌ Camera not found. Check wiring (SDA/SCL, 3.3V).");
-//   }
-// }
-
-// void loop() {}
